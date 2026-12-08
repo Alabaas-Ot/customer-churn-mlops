@@ -1,0 +1,20 @@
+{
+  "model_name": "logistic_regression",
+  "run_id": "03456f3eac7949e9837bc7544305e429",
+  "selection_metric": "f1",
+  "metrics": {
+    "accuracy": 0.7166666666666667,
+    "precision": 0.4144144144144144,
+    "recall": 0.696969696969697,
+    "f1": 0.519774011299435,
+    "roc_auc": 0.7812742812742812
+  },
+  "features": [
+    "tenure_months",
+    "monthly_fee",
+    "support_calls",
+    "contract",
+    "internet_service"
+  ],
+  "target": "churn"
+}
