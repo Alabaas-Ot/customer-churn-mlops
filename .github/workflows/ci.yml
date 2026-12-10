@@ -1,3 +1,4 @@
+
 name: Docker CI
 
 on:
@@ -9,9 +10,12 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   docker-build:
-    name: Build Docker Image
+    name: Build and Security Scan
     runs-on: ubuntu-latest
 
     steps:
@@ -25,6 +29,16 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
+          load: true
           push: false
           tags: customer-churn-mlops:ci
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: customer-churn-mlops:ci
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '0'
 
