@@ -1,0 +1,27 @@
+name: GitOps Kubernetes Sync
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "k8s/**"
+
+jobs:
+  validate-and-sync:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Kubernetes manifests
+        run: kubectl apply --dry-run=client -f k8s/
+
+      - name: Sync manifests to minikube
+        run: kubectl apply -f k8s/
+
+      - name: Verify deployment status
+        run: |
+          kubectl get deployment churn-api
+          kubectl get svc churn-api-service
+          kubectl get pods -l app=churn-api
