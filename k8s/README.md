@@ -1,41 +1,52 @@
-# Kubernetes & GitOps Deployment (`k8s/`)
+# Kubernetes Deployment and GitOps
 
-This directory contains the Kubernetes manifests and operational steps for deploying the **Customer Churn** service on a local **minikube** cluster using a Git-driven (**GitOps**) workflow.
+This guide describes deploying the Customer Churn API on Minikube.
 
-## Repository Manifests
+## Prerequisites
+- Docker Desktop
+- Minikube
+- kubectl
+- Docker image: customer-churn-mlops:local
 
-* `k8s/deployment.yaml`: Defines the `churn-api` `Deployment` with:
-  * `replicas: 2` for redundancy and self-healing.
-  * Container port `8000`.
-  * Resource `requests` (`250m` CPU, `256Mi` memory) and `limits` (`500m` CPU, `512Mi` memory).
-  * `livenessProbe` and `readinessProbe` configured on `/health` (`port: 8000`).
-* `k8s/service.yaml`: Defines `churn-api-service` (`ClusterIP`) exposing port `80` and targeting container port `8000`.
+## Start the Cluster
+Start Minikube and check its status:
 
-## Prerequisites & Cluster Setup (Windows + Docker)
+    minikube start --driver=docker
+    kubectl get nodes
+    minikube status
 
-1. Start Docker Desktop.
-2. Start the minikube cluster using the Docker driver:
-   ```powershell
-   minikube start --driver=docker
-   kubectl get nodes
+## Deploy
 
- GitOps Workflow
-In this setup, Git (main) acts as the source of truth for desired deployment state:
+    minikube image load customer-churn-mlops:local
+    kubectl apply -f k8s/
+    kubectl rollout status deployment/churn-api --timeout=120s
 
-1. Update manifest files under k8s/ (such as image tag, replicas, probes, or resource settings) and commit/push to Git.
+## Verify
 
-2. Pull the latest changes locally and apply them to the cluster:
-       git pull
-       kubectl apply -f k8s/
-3. Verify the rollout and resource status:
-      kubectl get deployment churn-api
-      kubectl get svc churn-api-service
-      kubectl get pods -l app=churn-api
-
-Pod Failure & Self-Healing Test
-1. To verify that Kubernetes automatically replaces a terminated or unhealthy Pod to maintain replicas: 2:
+    kubectl get deployment churn-api
+    kubectl get svc churn-api-service
     kubectl get pods -l app=churn-api
-    kubectl delete pod <pod-name>
+
+## Access the API
+
+    kubectl port-forward svc/churn-api-service 8080:80
+
+In another terminal:
+
+    curl http://localhost:8080/health
+
+## Self-Healing
+Delete a pod to verify that Kubernetes replaces it:
+
     kubectl get pods -l app=churn-api
-   The ReplicaSet controller immediately schedules a replacement Pod so the desired replica count is preserved.
-  
+    kubectl delete pod POD_NAME
+    kubectl get pods -l app=churn-api
+
+## GitOps
+The GitHub Actions GitOps workflow validates and applies changes under k8s/ on main. It uses a self-hosted runner connected to Minikube. Docker Desktop, Minikube, and the runner must be running for synchronization.
+
+Manual synchronization:
+
+    git pull
+    kubectl apply -f k8s/
+    kubectl rollout status deployment/churn-api --timeout=120s

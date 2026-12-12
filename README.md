@@ -54,3 +54,48 @@ Use Python 3.11 and install the dependencies:
 
 ```bash
 python -m pip install -r requirements-dev.txt
+
+```
+## 6. Run Tests
+
+```bash
+python -m ruff check src tests
+python -m pytest -v
+```
+
+## 7. Run the API
+
+```bash
+uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+```
+
+- Health check: http://localhost:8000/health
+- API documentation: http://localhost:8000/docs
+- Prediction endpoint: POST /predict
+
+## 8. Docker
+
+```bash
+docker build -t customer-churn-mlops:local .
+docker run --rm -p 8000:8000 customer-churn-mlops:local
+```
+
+## 9. Kubernetes
+
+See [Kubernetes Deployment Guide](k8s/README.md).
+
+The application is deployed with two replicas behind a ClusterIP Service.
+
+## 10. CI and GitOps
+
+GitHub Actions runs linting, tests, Docker image building, Trivy security
+scanning, and image publishing to GitHub Container Registry.
+
+The GitOps workflow validates and applies Kubernetes manifest changes
+from the main branch using a self-hosted runner connected to Minikube.
+
+## 11. Model Training and Promotion
+
+Candidate models are trained and evaluated using scikit-learn.
+MLflow tracks experiments and metrics. The promotion gate checks candidate
+metrics against configured thresholds before promoting a champion model.
