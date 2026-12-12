@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: churn-api
-          image: churn-api:latest
+          image: customer-churn-mlops:local
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
@@ -27,17 +27,24 @@ spec:
             limits:
               cpu: "500m"
               memory: "512Mi"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
           livenessProbe:
             httpGet:
               path: /health
               port: 8000
-            initialDelaySeconds: 15
             periodSeconds: 10
+            timeoutSeconds: 5
             failureThreshold: 3
           readinessProbe:
             httpGet:
               path: /health
               port: 8000
-            initialDelaySeconds: 5
             periodSeconds: 5
+            timeoutSeconds: 5
             failureThreshold: 3

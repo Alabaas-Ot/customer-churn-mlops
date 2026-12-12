@@ -1,72 +1,56 @@
-# Customer Churn Prediction - MLOps Project
+# Customer Churn Prediction — MLOps Project
 
-## Project Overview
-An end-to-end MLOps system for predicting customer churn.
+## 1. Project Overview
 
-## Team
-- Member 1:
-- Member 2:
-- Member 3:
-- Member 4:
+This project implements an end-to-end MLOps workflow for customer churn
+prediction. It combines model training and promotion, a validated prediction
+API, containerization, automated CI and security scanning, and Kubernetes
+deployment.
 
-## Technology Stack
-- Python
-- FastAPI
+The system predicts whether a customer is likely to churn and returns a
+churn probability.
+
+## 2. Architecture
+
+The project follows this workflow:
+
+1. Dataset preparation and model training.
+2. MLflow experiment tracking and candidate evaluation.
+3. Model promotion through a metric-based promotion gate.
+4. FastAPI loads the approved champion model.
+5. Docker packages the API and model artifact.
+6. GitHub Actions runs linting, automated tests, image building, and
+   vulnerability scanning.
+7. Kubernetes runs two API replicas behind a ClusterIP Service.
+
+## 3. Technology Stack
+
+- Python and scikit-learn
+- MLflow
+- FastAPI and Pydantic
 - Docker
 - GitHub Actions
-- MLflow
-- Minikube
-- Kubernetes
+- Trivy vulnerability scanner
+- Minikube and Kubernetes
+- pytest and Ruff
 
-## Project Structure
-- data/: Dataset
-- src/: Application and training code
-- tests/: Automated tests
-- scripts/: Utility scripts
-- k8s/: Kubernetes manifests
-- docs/: Architecture and documentation
+## 4. Repository Structure
 
-## Run the API
+- `data/`: Churn training dataset.
+- `src/api/`: FastAPI application and request validation.
+- `src/train/`: Model training and MLflow tracking.
+- `models/`: Champion and candidate model artifacts and metadata.
+- `scripts/`: Model promotion utility.
+- `tests/`: API and promotion-gate tests.
+- `k8s/`: Kubernetes Deployment and Service manifests.
+- `.github/workflows/`: CI and Kubernetes workflow definitions.
+- `Dockerfile`: Container image definition.
+- `requirements.txt`: Runtime dependencies.
+- `requirements-dev.txt`: Development and test dependencies.
 
-From the repository root, use Python 3.12 and run:
+## 5. Run the API Locally
 
-```sh
+Use Python 3.11 and install the dependencies:
+
+```bash
 python -m pip install -r requirements-dev.txt
-python -m uvicorn src.api.main:app --host 0.0.0.0 --port 8000
-```
-
-Open http://127.0.0.1:8000/docs to try both endpoints. The service loads
-`models/champion.joblib` once at startup. Set `MODEL_PATH` before launch to
-serve another compatible trusted artifact. The dependencies pin scikit-learn
-to the version used to serialize the current champion.
-
-- `GET /health` returns `{"status":"ok"}` when the model is ready.
-- `POST /predict` accepts one customer. Send a JSON body such as:
-
-```json
-{
-  "tenure_months": 1,
-  "monthly_fee": 91.49,
-  "support_calls": 4,
-  "contract": "month-to-month",
-  "internet_service": "fiber"
-}
-```
-
-The response includes `churn_prediction` (0 or 1) and `churn_probability`
-(the probability of class 1). Numeric fields must be nonnegative, and
-`tenure_months` and `support_calls` must be integers. Accepted contracts are
-`month-to-month`, `one-year`, and `two-year`. Internet service must be
-`fiber`, `dsl`, or `none`.
-
-Invalid requests return HTTP 422, an unavailable champion returns HTTP 503,
-and prediction failures return HTTP 500.
-
-## Running Tests
-
-```sh
-python -m pytest -q
-```
-
-The API tests use the checked-in champion and compare the API response against
-its direct prediction. They also cover validation and failure responses.
