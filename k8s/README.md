@@ -50,3 +50,17 @@ Manual synchronization:
     git pull
     kubectl apply -f k8s/
     kubectl rollout status deployment/churn-api --timeout=120s
+
+
+## Rollback
+
+If a deployment update causes problems, roll back to the previous ReplicaSet:
+
+```bash
+kubectl rollout history deployment/churn-api
+kubectl rollout undo deployment/churn-api
+kubectl rollout status deployment/churn-api --timeout=120s
+kubectl get pods -l app=churn-api
+```
+
+The rollout status command confirms whether the previous version has been restored successfully.

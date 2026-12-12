@@ -23,6 +23,8 @@ The project follows this workflow:
    vulnerability scanning.
 7. Kubernetes runs two API replicas behind a ClusterIP Service.
 
+See the detailed <a href="docs/architecture.md">Architecture Diagram</a> and <a href="COST.md">Cost Analysis</a>.
+
 ## 3. Technology Stack
 
 - Python and scikit-learn
@@ -79,6 +81,18 @@ uvicorn src.api.main:app --host 0.0.0.0 --port 8000
 docker build -t customer-churn-mlops:local .
 docker run --rm -p 8000:8000 customer-churn-mlops:local
 ```
+
+## Quick Start with Docker Compose
+
+Start the API with one command:
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8000/health to verify the service, or http://localhost:8000/docs for API documentation.
+
+Stop the service with `Ctrl+C`, then run `docker compose down`.
 
 ## 9. Kubernetes
 
